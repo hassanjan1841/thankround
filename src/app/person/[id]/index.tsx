@@ -52,7 +52,9 @@ export default function PersonScreen() {
     <FlatList
       data={notes}
       keyExtractor={(note) => note.id}
-      renderItem={({ item }) => <ThanksCard thanks={item} personName={person.name} now={now} />}
+      renderItem={({ item }) => (
+        <ThanksCard thanks={item} personName={person.name} now={now} showName={false} />
+      )}
       contentContainerStyle={styles.list}
       ListHeaderComponent={
         <View style={styles.header}>

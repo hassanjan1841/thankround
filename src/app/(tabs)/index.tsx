@@ -44,7 +44,7 @@ export default function RoundScreen() {
     return (
       <MessageScreen
         title="Who is on your team?"
-        message="Add the people you work with. ThankRound then shows who has waited longest for a thank-you.">
+        message="Add the people you work with. ThankRound then shows who has waited longest to be thanked.">
         <Button label="Add a teammate" onPress={addTeammate} />
         <Button kind="secondary" label="Try a sample team" onPress={() => void trySample()} />
         {saveFailed && (

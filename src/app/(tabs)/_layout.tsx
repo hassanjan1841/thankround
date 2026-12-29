@@ -2,6 +2,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs, type TabsScreenOptions } from 'expo-router/js-tabs';
 import type { ComponentProps } from 'react';
 
+import { useTheme } from '@/theme/theme';
+
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
 function tab(title: string, icon: IconName): TabsScreenOptions {
@@ -13,8 +15,9 @@ function tab(title: string, icon: IconName): TabsScreenOptions {
 }
 
 export default function TabsLayout() {
+  const theme = useTheme();
   return (
-    <Tabs>
+    <Tabs screenOptions={{ tabBarInactiveTintColor: theme.textMuted }}>
       <Tabs.Screen name="index" options={tab('Round', 'sync-circle-outline')} />
       <Tabs.Screen name="notes" options={tab('Notes', 'chatbox-outline')} />
       <Tabs.Screen name="settings" options={tab('Settings', 'options-outline')} />

@@ -13,11 +13,19 @@ import { AppText } from './app-text';
 import { Button } from './button';
 import { Card } from './card';
 
-type Props = { thanks: Thanks; personName: string; now: number };
+type Props = {
+  thanks: Thanks;
+  personName: string;
+  now: number;
+  /** Off on the teammate's own screen, where the name is already at the top. */
+  showName?: boolean;
+};
 
-export function ThanksCard({ thanks, personName, now }: Props) {
+export function ThanksCard({ thanks, personName, now, showName = true }: Props) {
   const store = useTeamStore();
   const [problem, setProblem] = useState<string>();
+  const reason = REASON_LABELS[thanks.reason];
+  const when = describeDaysAgo(calendarDaysBetween(thanks.createdAt, now));
 
   async function share() {
     const opened = await shareNote(thanks.message);
@@ -41,9 +49,9 @@ export function ThanksCard({ thanks, personName, now }: Props) {
   return (
     <Card>
       <View>
-        <AppText bold>{personName}</AppText>
+        <AppText bold>{showName ? personName : reason}</AppText>
         <AppText size="small" color="textMuted">
-          {`${REASON_LABELS[thanks.reason]} · ${describeDaysAgo(calendarDaysBetween(thanks.createdAt, now))}`}
+          {showName ? `${reason} · ${when}` : when}
         </AppText>
       </View>
       <AppText>{thanks.message}</AppText>
