@@ -21,9 +21,11 @@ export function ProgressCard({ progress: { thanked, total }, roundDays, missedSh
       </AppText>
       <View
         accessible
-        accessibilityRole="progressbar"
+        role="progressbar"
         accessibilityLabel={summary}
-        accessibilityValue={{ min: 0, max: total, now: thanked }}
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={thanked}
         style={[styles.track, { backgroundColor: theme.border }]}>
         <View style={[styles.fill, { flex: thanked, backgroundColor: theme.primary }]} />
         <View style={{ flex: total - thanked }} />

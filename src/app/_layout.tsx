@@ -57,7 +57,7 @@ function App() {
   return (
     <ThemeProvider value={navigationTheme}>
       <Stack screenOptions={{ headerTransparent: false, headerBackButtonDisplayMode: 'minimal' }}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Team' }} />
         <Stack.Screen name="person/new" options={{ title: 'Add teammate' }} />
         <Stack.Screen name="person/[id]/index" options={{ title: 'Teammate' }} />
         <Stack.Screen name="person/[id]/edit" options={{ title: 'Edit teammate' }} />

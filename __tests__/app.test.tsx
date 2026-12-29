@@ -70,6 +70,12 @@ it('explains every problem in the teammate form and saves nothing', async () => 
   await fireEvent.press(await screen.findByRole('button', { name: 'Add to team' }));
   expect(screen.getByText('Enter a name with at least 2 letters')).toBeOnTheScreen();
   expect(screen.getByText('Choose a shift')).toBeOnTheScreen();
+
+  await press('Night', 'radio');
+  expect(screen.getByRole('radio', { name: 'Night' })).toBeChecked();
+  expect(screen.getByRole('radio', { name: 'Day' })).not.toBeChecked();
+  expect(screen.queryByText('Choose a shift')).not.toBeOnTheScreen();
+  expect(screen.getByText('Enter a name with at least 2 letters')).toBeOnTheScreen();
   expect(await savedTeam()).toBeNull();
 });
 
@@ -95,6 +101,7 @@ it('can record thanks said in person without opening the share sheet', async () 
 
 it('keeps the note when the phone has no way to share', async () => {
   jest.mocked(Share.share).mockRejectedValue(new Error('not supported'));
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation();
   await openWithSample();
   await press('Thank Eli Sample');
   await press('Stepped up', 'radio');
@@ -102,6 +109,7 @@ it('keeps the note when the phone has no way to share', async () => {
   await press('Save and share');
   await waitFor(() => expect(screen).toHavePathname('/'));
   expect((await savedTeam()).thanks.at(-1).message).toBe('Thank you for coming in early.');
+  expect(alert).toHaveBeenCalledWith(expect.stringContaining('can’t share'));
 });
 
 it('filters the round by shift', async () => {

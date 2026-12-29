@@ -54,7 +54,6 @@ export default function WriteThanksScreen() {
       setSaving(false);
       return;
     }
-    // The note is safe by now, so a missing share sheet costs nothing: it can be shared later from Notes.
     if (share) await shareNote(result.data.message);
     leave();
   }
@@ -68,7 +67,10 @@ export default function WriteThanksScreen() {
         label="What did they do?"
         options={REASON_OPTIONS}
         selected={reason}
-        onSelect={setReason}
+        onSelect={(value) => {
+          setReason(value);
+          setErrors((current) => ({ ...current, reason: undefined }));
+        }}
         error={errors.reason}
       />
       <TextField
@@ -77,7 +79,10 @@ export default function WriteThanksScreen() {
         placeholder="Name the moment, and why it mattered"
         hint={`${message.length} of ${MESSAGE_MAX}. Leave out patient details.`}
         value={message}
-        onChangeText={setMessage}
+        onChangeText={(text) => {
+          setMessage(text);
+          setErrors((current) => ({ ...current, message: undefined }));
+        }}
         maxLength={MESSAGE_MAX}
         error={errors.message}
       />

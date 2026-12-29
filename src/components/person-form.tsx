@@ -27,6 +27,9 @@ export function PersonFormScreen({ initial, submitLabel, onSubmit }: Props) {
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
 
+  /** A message about a field goes away as soon as that field is changed. */
+  const clearError = (field: keyof PersonForm) => setErrors((current) => ({ ...current, [field]: undefined }));
+
   async function submit() {
     const result = personFormSchema.safeParse({ name, role, shift });
     if (!result.success) {
@@ -49,7 +52,10 @@ export function PersonFormScreen({ initial, submitLabel, onSubmit }: Props) {
       <TextField
         label="Name"
         value={name}
-        onChangeText={setName}
+        onChangeText={(text) => {
+          setName(text);
+          clearError('name');
+        }}
         error={errors.name}
         autoCapitalize="words"
         autoComplete="off"
@@ -59,7 +65,10 @@ export function PersonFormScreen({ initial, submitLabel, onSubmit }: Props) {
         label="Role"
         hint="Optional"
         value={role}
-        onChangeText={setRole}
+        onChangeText={(text) => {
+          setRole(text);
+          clearError('role');
+        }}
         error={errors.role}
         autoCapitalize="sentences"
         autoComplete="off"
@@ -68,7 +77,10 @@ export function PersonFormScreen({ initial, submitLabel, onSubmit }: Props) {
         label="Usual shift"
         options={SHIFT_OPTIONS}
         selected={shift}
-        onSelect={setShift}
+        onSelect={(value) => {
+          setShift(value);
+          clearError('shift');
+        }}
         error={errors.shift}
       />
       {saveFailed && (

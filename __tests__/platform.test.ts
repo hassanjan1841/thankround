@@ -24,9 +24,22 @@ it('treats a dialog closed with the Android back button as no', async () => {
   await expect(confirm(QUESTION)).resolves.toBe(false);
 });
 
-it('tells a closed share sheet apart from a missing one', async () => {
+it('says nothing when the share sheet was closed, and explains when there is none', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation();
   const closed = Object.assign(new Error('closed'), { name: 'AbortError' });
   jest.spyOn(Share, 'share').mockRejectedValueOnce(closed).mockRejectedValueOnce(new Error('not supported'));
-  await expect(shareNote('Hi')).resolves.toBe(true);
-  await expect(shareNote('Hi')).resolves.toBe(false);
+  await shareNote('Hi');
+  expect(alert).not.toHaveBeenCalled();
+  await shareNote('Hi');
+  expect(alert).toHaveBeenCalledTimes(1);
+});
+
+it('copies the note in a browser without a share sheet', async () => {
+  jest.replaceProperty(Platform, 'OS', 'web');
+  const writeText = jest.fn().mockResolvedValue(undefined);
+  Object.defineProperty(globalThis, 'navigator', { value: { clipboard: { writeText } }, configurable: true });
+  window.alert = jest.fn();
+  await shareNote('Thank you for today.');
+  expect(writeText).toHaveBeenCalledWith('Thank you for today.');
+  expect(window.alert).toHaveBeenCalledWith('Note copied. Paste it into a message.');
 });

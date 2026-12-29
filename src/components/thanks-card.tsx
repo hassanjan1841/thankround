@@ -23,14 +23,9 @@ type Props = {
 
 export function ThanksCard({ thanks, personName, now, showName = true }: Props) {
   const store = useTeamStore();
-  const [problem, setProblem] = useState<string>();
+  const [deleteFailed, setDeleteFailed] = useState(false);
   const reason = REASON_LABELS[thanks.reason];
   const when = describeDaysAgo(calendarDaysBetween(thanks.createdAt, now));
-
-  async function share() {
-    const opened = await shareNote(thanks.message);
-    setProblem(opened ? undefined : 'Sharing isn’t available on this device.');
-  }
 
   async function remove() {
     const agreed = await confirm({
@@ -42,7 +37,7 @@ export function ThanksCard({ thanks, personName, now, showName = true }: Props) 
     try {
       await store.removeThanks(thanks.id);
     } catch {
-      setProblem('The note could not be deleted. Try again.');
+      setDeleteFailed(true);
     }
   }
 
@@ -55,14 +50,24 @@ export function ThanksCard({ thanks, personName, now, showName = true }: Props) 
         </AppText>
       </View>
       <AppText>{thanks.message}</AppText>
-      {problem !== undefined && (
+      {deleteFailed && (
         <AppText role="alert" size="small" color="danger">
-          {problem}
+          The note could not be deleted. Try again.
         </AppText>
       )}
       <View style={styles.actions}>
-        <Button kind="secondary" label="Share" accessibilityLabel={`Share note to ${personName}`} onPress={share} />
-        <Button kind="secondary" label="Delete" accessibilityLabel={`Delete note to ${personName}`} onPress={remove} />
+        <Button
+          kind="secondary"
+          label="Share"
+          accessibilityLabel={`Share note to ${personName}`}
+          onPress={() => void shareNote(thanks.message)}
+        />
+        <Button
+          kind="secondary"
+          label="Delete"
+          accessibilityLabel={`Delete note to ${personName}`}
+          onPress={() => void remove()}
+        />
       </View>
     </Card>
   );

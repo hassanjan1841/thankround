@@ -27,15 +27,15 @@ export function ChoiceGroup<Value extends string | number>({
   return (
     <View style={styles.group}>
       {!hideLabel && <AppText bold>{label}</AppText>}
-      <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.options}>
+      <View role="radiogroup" accessibilityLabel={label} style={styles.options}>
         {options.map((option) => {
           const checked = option.value === selected;
           return (
             <Pressable
               key={option.value}
-              accessibilityRole="radio"
+              role="radio"
               accessibilityLabel={option.label}
-              accessibilityState={{ checked }}
+              aria-checked={checked}
               onPress={() => onSelect(option.value)}
               style={[
                 styles.option,
