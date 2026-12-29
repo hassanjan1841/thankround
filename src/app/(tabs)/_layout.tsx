@@ -1,9 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs, type TabsScreenOptions } from 'expo-router/js-tabs';
 import type { ComponentProps } from 'react';
+import { Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { enableScreens } from 'react-native-screens';
 
 import { useTheme } from '@/theme/theme';
+
+// Off by default in browsers. Without it, keyboards and screen readers can still reach the tabs you left.
+if (Platform.OS === 'web') enableScreens();
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
