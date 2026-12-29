@@ -12,6 +12,9 @@ import { useTheme } from '@/theme/theme';
 
 void SplashScreen.preventAutoHideAsync();
 
+/** Puts the tabs under any screen that was opened from a link, so there is always a way back. */
+export const unstable_settings = { anchor: '(tabs)' };
+
 export default function RootLayout() {
   return (
     <TeamProvider>

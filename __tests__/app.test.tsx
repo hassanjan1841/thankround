@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { router } from 'expo-router';
 import { act, cleanup, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { Alert, AppState, Share, type AlertButton, type AppStateStatus } from 'react-native';
 
@@ -164,15 +165,19 @@ it('changes the round length, removes the sample team and deletes everything', a
   await openTab('Settings');
 
   await press('Every month', 'radio');
-  await waitFor(async () => expect((await savedTeam()).roundDays).toBe(30));
+  await waitFor(() => expect(screen.getByRole('radio', { name: 'Every month' })).toBeChecked());
+  expect((await savedTeam()).roundDays).toBe(30);
 
   await press('Remove the sample team');
-  await waitFor(async () => expect((await savedTeam()).people).toEqual([]));
-  expect(screen.queryByRole('button', { name: 'Remove the sample team' })).not.toBeOnTheScreen();
+  await waitFor(() =>
+    expect(screen.queryByRole('button', { name: 'Remove the sample team' })).not.toBeOnTheScreen(),
+  );
+  expect((await savedTeam()).people).toEqual([]);
 
   answerDialog('agree');
   await press('Delete everything');
-  await waitFor(async () => expect((await savedTeam()).roundDays).toBe(14));
+  await waitFor(() => expect(screen.getByRole('radio', { name: 'Every 2 weeks' })).toBeChecked());
+  expect((await savedTeam()).roundDays).toBe(14);
 
   await openTab('Notes');
   expect(await screen.findByText('No notes yet')).toBeOnTheScreen();
@@ -236,6 +241,16 @@ it('offers a way out when the saved team is damaged', async () => {
   answerDialog('agree');
   await press('Start fresh');
   expect(await screen.findByText('Who is on your team?')).toBeOnTheScreen();
+});
+
+it('has a way back from a screen that was opened directly', async () => {
+  await openWithSample();
+  await cleanup();
+  await openApp('/person/sample-0');
+  await screen.findByText('Notes to Ana Sample');
+  await act(async () => router.back());
+  expect(screen).toHavePathname('/');
+  expect(screen.getByText('3 still waiting')).toBeOnTheScreen();
 });
 
 it.each(['/person/nobody', '/person/nobody/edit', '/thank/nobody'])('handles an old link to %s', async (url) => {
