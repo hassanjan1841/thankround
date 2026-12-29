@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs, type TabsScreenOptions } from 'expo-router/js-tabs';
 import type { ComponentProps } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme/theme';
 
@@ -16,10 +17,13 @@ function tab(title: string, icon: IconName): TabsScreenOptions {
 
 export default function TabsLayout() {
   const theme = useTheme();
+  const { bottom } = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
         tabBarInactiveTintColor: theme.textMuted,
+        // The default bar is a little too low and cuts off letters such as the g in Settings.
+        tabBarStyle: { height: 60 + bottom },
         tabBarLabelStyle: { fontSize: 12, lineHeight: 16 },
       }}>
       <Tabs.Screen name="index" options={tab('Round', 'sync-circle-outline')} />
